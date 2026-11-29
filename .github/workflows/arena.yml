@@ -2,7 +2,7 @@ name: EarnEd Arena
 
 on:
   schedule:
-    - cron: "3 22,23,0,6,7,8,14,15,16 * * *"
+    - cron: "7 0,1,4,5,8,9,12,13,16,17,20,21 * * *"
   workflow_dispatch:
     inputs:
       force:
@@ -10,7 +10,8 @@ on:
         default: "0"
 
 permissions:
-  contents: write
+  contents: read
+  id-token: write
 
 concurrency:
   group: arena
@@ -31,11 +32,3 @@ jobs:
           FORCE: ${{ github.event.inputs.force || '0' }}
           ARENA_DIR: arena
         run: python tools/arena.py
-      - name: Zapis wyników
-        run: |
-          git config user.name "EarnEd Arena"
-          git config user.email "arena@helloearned.pl"
-          git add arena/data.json arena/history.json || true
-          if git diff --cached --quiet; then echo "Brak zmian"; exit 0; fi
-          git commit -m "Arena: aktualizacja $(TZ=Europe/Warsaw date '+%Y-%m-%d %H:%M')"
-          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
