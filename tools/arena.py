@@ -301,6 +301,15 @@ def main():
         c = np.array(c, dtype=float)
         if np.any(c[:, 4] <= 0):
             continue
+        lrr = np.diff(np.log(c[-540:, 4]))
+        if np.std(lrr) < 0.003:
+            log(f"  pomijam {cn['sym']}: stablecoin / brak zmienności")
+            continue
+        wd = ((c[-len(lrr):, 0] // 86400).astype(int) + 3) % 7
+        we, wk = np.abs(lrr)[wd >= 5], np.abs(lrr)[wd < 5]
+        if len(we) and wk.mean() > 0 and we.mean() / wk.mean() < 0.35:
+            log(f"  pomijam {cn['sym']}: wygląda na tokenizowaną akcję")
+            continue
         b = np.array([btc_map.get(int(t), np.nan) for t in c[:, 0]])
         F = features(c, b)
         data.append({**cn, "src": s, "c": c, "F": F})
@@ -375,7 +384,7 @@ def main():
             z = (x[0, k] - model["mu"][k]) / model["sd"][k]
             txt = LABELS[FEATS[k]][0 if z > 0 else 1]
             if model["w"][k] < 0:
-                txt += " (statystycznie często dochodzi wtedy do odwrócenia)"
+                txt += " – statystycznie często kończy się korektą" if z > 0 else " – statystycznie często kończy się odbiciem"
             reasons.append(txt)
         price = float(c[-1, 4])
         lows, highs = c[-19:-1, 3], c[-19:-1, 2]
