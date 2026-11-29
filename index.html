@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EarnEd – Earn + Education</title>
+<meta name="description" content="EarnEd – społeczność ludzi z rynkową pasją. Darmowe kanały, newsy i EarnEd Premium.">
+<meta name="theme-color" content="#0b0b0d">
+<meta property="og:title" content="EarnEd – Earn + Education">
+<meta property="og:description" content="Dołącz do społeczności EarnEd: darmowy VIP, newsy z rynków i EarnEd Premium.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b0b0d; --card:#141417; --card2:#1b1b20; --line:#26262c;
+    --text:#f2f2f3; --muted:#9a9aa3; --gold:#f5c542; --gold2:#e0a91f;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--text);
+    min-height:100vh;-webkit-font-smoothing:antialiased;
+    background-image:radial-gradient(900px 500px at 50% -120px, rgba(245,197,66,.16), transparent 70%);
+  }
+  .wrap{max-width:480px;margin:0 auto;padding:44px 18px 40px}
+  a{color:inherit;text-decoration:none}
+
+  /* header */
+  .head{text-align:center;margin-bottom:28px}
+  .logo{font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:54px;letter-spacing:-2px;color:#c9c9cf;line-height:1}
+  .logo b{color:var(--gold)}
+  .tag{margin-top:6px;font-size:13px;letter-spacing:3px;text-transform:uppercase;color:var(--muted)}
+  .bio{margin:16px auto 0;max-width:340px;font-size:15px;line-height:1.5;color:#d6d6da}
+  .chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+  .chip{font-size:12px;padding:6px 11px;border:1px solid var(--line);border-radius:99px;color:#cfcfd4;background:rgba(255,255,255,.02)}
+  .chip i{color:var(--gold);font-style:normal}
+
+  .label{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin:26px 4px 10px}
+
+  /* link cards */
+  .link{display:flex;align-items:center;gap:14px;padding:15px 16px;background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:10px;transition:transform .15s,border-color .15s}
+  .link:hover{transform:translateY(-2px);border-color:#3a3a42}
+  .ico{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;flex:none;background:var(--card2)}
+  .ico svg{width:22px;height:22px}
+  .link .t{font-weight:600;font-size:15px}
+  .link .s{font-size:13px;color:var(--muted);margin-top:2px}
+  .link .arr{margin-left:auto;color:var(--muted);font-size:18px}
+  .free{font-size:10px;font-weight:600;letter-spacing:1px;color:#0b0b0d;background:#7ee0a1;border-radius:6px;padding:2px 6px;margin-left:6px;vertical-align:2px}
+
+  /* premium */
+  .prem{position:relative;border-radius:20px;padding:22px 18px 18px;background:linear-gradient(160deg,#1d1a10,#141417 55%);border:1px solid rgba(245,197,66,.45);box-shadow:0 0 0 1px rgba(245,197,66,.08),0 20px 60px -30px rgba(245,197,66,.45)}
+  .promo{position:absolute;top:-11px;left:18px;background:var(--gold);color:#111;font-size:11px;font-weight:700;letter-spacing:.5px;padding:4px 9px;border-radius:7px}
+  .prem h2{font-family:"Space Grotesk",sans-serif;font-size:26px;letter-spacing:-.5px}
+  .prem h2 span{color:var(--gold)}
+  .rating{font-size:13px;color:var(--muted);margin-top:4px}
+  .rating b{color:var(--gold)}
+  .feat{list-style:none;margin:16px 0 18px}
+  .feat li{display:flex;gap:10px;font-size:14px;line-height:1.45;color:#dcdce0;padding:6px 0}
+  .feat li:before{content:"";flex:none;width:18px;height:18px;margin-top:1px;border-radius:6px;background:rgba(245,197,66,.15) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f5c542' stroke-width='3'%3E%3Cpath d='M5 12l5 5L20 7'/%3E%3C/svg%3E") center/12px no-repeat}
+
+  .plans{display:grid;gap:8px}
+  .plan{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;padding:13px 14px;border-radius:14px;background:var(--card);border:1.5px solid var(--line)}
+  .plan.on{border-color:var(--gold);background:#1f1c12}
+  .dot{width:18px;height:18px;border-radius:50%;border:2px solid #55555d;flex:none}
+  .plan.on .dot{border-color:var(--gold);box-shadow:inset 0 0 0 3px #1f1c12;background:var(--gold)}
+  .plan .n{font-weight:600;font-size:14px}
+  .plan .d{font-size:12px;color:var(--muted)}
+  .plan .p{margin-left:auto;text-align:right;font-weight:700;font-size:16px;white-space:nowrap}
+  .plan .old{display:block;font-weight:400;font-size:12px;color:var(--muted);text-decoration:line-through}
+
+  .cta{display:block;width:100%;margin-top:14px;padding:16px;border:0;border-radius:14px;cursor:pointer;font:600 16px Inter,sans-serif;color:#111;background:linear-gradient(180deg,var(--gold),var(--gold2));box-shadow:0 10px 30px -12px rgba(245,197,66,.8)}
+  .cta:active{transform:scale(.99)}
+  .secure{text-align:center;font-size:12px;color:var(--muted);margin-top:10px}
+
+  /* checkout sheet */
+  .sheet{position:fixed;inset:0;z-index:50;display:none;background:rgba(0,0,0,.7);backdrop-filter:blur(6px)}
+  .sheet.open{display:flex;align-items:flex-end;justify-content:center}
+  .panel{width:100%;max-width:520px;max-height:92vh;overflow:auto;background:#111114;border:1px solid var(--line);border-radius:22px 22px 0 0;padding:16px 16px 28px}
+  .bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+  .bar b{font-family:"Space Grotesk",sans-serif;font-size:18px}
+  .x{background:var(--card2);border:0;color:var(--text);width:34px;height:34px;border-radius:50%;font-size:18px;cursor:pointer}
+  #checkout{min-height:420px}
+  @media(min-width:560px){.sheet.open{align-items:center}.panel{border-radius:22px}}
+
+  .ebook .ico{background:#221d0e}
+  .socials{display:flex;justify-content:center;gap:12px;margin-top:26px}
+  .socials a{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:var(--card);border:1px solid var(--line)}
+  .socials svg{width:20px;height:20px;fill:#d6d6da}
+  footer{margin-top:28px;text-align:center;font-size:11px;line-height:1.55;color:#6f6f78}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="head">
+    <div class="logo">Earne<b>d</b></div>
+    <div class="tag">Earn + Education</div>
+    <p class="bio">Praktyczne podejście do finansów i rynków. Społeczność ludzi z rynkową pasją.</p>
+    <div class="chips">
+      <span class="chip"><i>●</i> 5 lat na rynkach</span>
+      <span class="chip"><i>★</i> 4.7 na Whop</span>
+      <span class="chip"><i>●</i> BTC · makro · edukacja</span>
+    </div>
+  </header>
+
+  <div class="label">Dołącz za darmo</div>
+
+  <a class="link" href="https://t.me/+Mkt18nujdHhhYWM0" target="_blank" rel="noopener">
+    <span class="ico"><svg viewBox="0 0 24 24" fill="#2aabee"><path d="M21.9 4.3 18.7 19.4c-.2 1.1-.9 1.3-1.8.8l-4.9-3.6-2.4 2.3c-.3.3-.5.5-1 .5l.3-5 9.2-8.3c.4-.4-.1-.6-.6-.2L6.1 13 1.2 11.5c-1.1-.3-1.1-1.1.2-1.6L20.6 2.6c.9-.3 1.7.2 1.3 1.7z"/></svg></span>
+    <span><div class="t">EarnEd | VIP <span class="free">FREE</span></div><div class="s">Analizy BTC, setupy i edukacja</div></span>
+    <span class="arr">→</span>
+  </a>
+
+  <a class="link" href="https://t.me/EarnEdNews" target="_blank" rel="noopener">
+    <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#f5c542" stroke-width="2"><path d="M4 5h13v14H6a2 2 0 0 1-2-2V5z"/><path d="M17 9h3v8a2 2 0 0 1-2 2"/><path d="M8 9h5M8 13h5"/></svg></span>
+    <span><div class="t">EarnEd | News <span class="free">FREE</span></div><div class="s">Najważniejsze newsy z rynków na bieżąco</div></span>
+    <span class="arr">→</span>
+  </a>
+
+  <div class="label">Dla tych, którzy chcą więcej</div>
+
+  <section class="prem" id="premium">
+    <span class="promo" id="promo">BLACK WEEK −25%</span>
+    <h2>EarnEd <span>Premium</span></h2>
+    <div class="rating"><b>★★★★★</b> 4.7 · 13 opinii na Whop</div>
+    <ul class="feat">
+      <li>Codzienne analizy rynku i setupy z dokładnymi poziomami</li>
+      <li>Niedzielny raport tygodniowy</li>
+      <li>Prywatny czat – szybkie odpowiedzi na Twoje pytania</li>
+      <li>Wczesne alerty i komentarze makro</li>
+      <li>Dostęp do pozostałych produktów EarnEd, m.in. ebooka</li>
+    </ul>
+
+    <div class="plans" id="plans"></div>
+    <button class="cta" id="buy">Dołącz do Premium</button>
+    <div class="secure">🔒 Bezpieczna płatność przez Whop · anulujesz kiedy chcesz</div>
+  </section>
+
+  <div class="label">Wiedza</div>
+  <a class="link ebook" href="https://whop.com/vip-access-b8cf/products/czym-jest-plynnosc-ebook/" target="_blank" rel="noopener">
+    <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#f5c542" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5v14z"/><path d="M20 17v4H6.5A2.5 2.5 0 0 1 4 18.5"/></svg></span>
+    <span><div class="t">Ebook: Czym jest płynność?</div><div class="s">Przewodnik po mechanice rynku · 60 zł</div></span>
+    <span class="arr">→</span>
+  </a>
+
+  <nav class="socials">
+    <a href="https://www.instagram.com/hello.earned" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 8.2A3.2 3.2 0 1 1 12 8.8a3.2 3.2 0 0 1 0 6.4zM17.3 5.5a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4zM12 2.2c2.7 0 3 0 4 .1 2.7.1 4 1.4 4.1 4.1.1 1 .1 1.4.1 4s0 3-.1 4c-.1 2.7-1.4 4-4.1 4.1-1 .1-1.4.1-4 .1s-3 0-4-.1c-2.7-.1-4-1.4-4.1-4.1-.1-1-.1-1.4-.1-4s0-3 .1-4C4 3.7 5.3 2.4 8 2.3c1-.1 1.3-.1 4-.1z"/></svg></a>
+    <a href="https://www.tiktok.com/@hello.earned" target="_blank" rel="noopener" aria-label="TikTok"><svg viewBox="0 0 24 24"><path d="M16.6 2h-3.3v13.4a2.9 2.9 0 1 1-2.1-2.8V9.2a6.3 6.3 0 1 0 5.4 6.2V8.6a7.9 7.9 0 0 0 4.6 1.5V6.8a4.6 4.6 0 0 1-4.6-4.8z"/></svg></a>
+    <a href="https://x.com/hello_earned" target="_blank" rel="noopener" aria-label="X"><svg viewBox="0 0 24 24"><path d="M17.8 3h3.1l-6.8 7.7 8 10.3h-6.3l-4.9-6.4L5.3 21H2.2l7.2-8.3L1.8 3h6.4l4.4 5.8L17.8 3zm-1.1 16.2h1.7L7.4 4.7H5.6l11.1 14.5z"/></svg></a>
+  </nav>
+
+  <footer>
+    Treści EarnEd mają charakter wyłącznie edukacyjny i informacyjny, prezentują subiektywną opinię autora i nie stanowią porady inwestycyjnej. Inwestowanie wiąże się z ryzykiem utraty kapitału.<br><br>© EarnEd
+  </footer>
+</div>
+
+<div class="sheet" id="sheet" aria-hidden="true">
+  <div class="panel">
+    <div class="bar"><b>EarnEd Premium</b><button class="x" id="close" aria-label="Zamknij">✕</button></div>
+    <div id="checkout"></div>
+  </div>
+</div>
+
+<script>
+/* ===== USTAWIENIA – tu zmieniasz ceny i plany =====
+   planId: z Whop → Checkout Links → ⋯ → Details (format plan_XXXX).
+   Bez planId przycisk otwiera stronę Whop. */
+const WHOP_URL = "https://whop.com/vip-access-b8cf/earned-premium-mth/";
+const PLANS = [
+  { name: "Miesięcznie", desc: "Odnawia się co miesiąc", price: "129 zł", old: "172 zł", planId: "" },
+  { name: "Rocznie",     desc: "Najlepszy stosunek ceny", price: "1299 zł", old: "",      planId: "" },
+  { name: "Dożywotnio",  desc: "Jedna płatność, dostęp na zawsze", price: "3999 zł", old: "5332 zł", planId: "" },
+];
+/* =================================================== */
+
+let sel = 0;
+const box = document.getElementById("plans");
+function render(){
+  box.innerHTML = PLANS.map((p,i)=>`
+    <button class="plan ${i===sel?'on':''}" data-i="${i}">
+      <span class="dot"></span>
+      <span><div class="n">${p.name}</div><div class="d">${p.desc}</div></span>
+      <span class="p">${p.old?`<span class="old">${p.old}</span>`:''}${p.price}</span>
+    </button>`).join("");
+  box.querySelectorAll(".plan").forEach(b=>b.onclick=()=>{sel=+b.dataset.i;render();});
+}
+render();
+
+// Formularze Whop tworzymy od razu przy starcie (skrypt Whop wykrywa je przy ładowaniu)
+const co = document.getElementById("checkout");
+co.innerHTML = PLANS.map((p,i)=> p.planId
+  ? `<div class="co" data-i="${i}" hidden><div data-whop-checkout-plan-id="${p.planId}" data-whop-checkout-theme="dark" data-whop-checkout-theme-accent-color="yellow"></div></div>`
+  : "").join("");
+
+const sheet = document.getElementById("sheet");
+document.getElementById("buy").onclick = () => {
+  const p = PLANS[sel];
+  if (!p.planId) { window.open(WHOP_URL, "_blank", "noopener"); return; }
+  co.querySelectorAll(".co").forEach(d => d.hidden = +d.dataset.i !== sel);
+  sheet.classList.add("open"); sheet.setAttribute("aria-hidden","false");
+};
+document.getElementById("close").onclick = () => { sheet.classList.remove("open"); sheet.setAttribute("aria-hidden","true"); };
+sheet.onclick = e => { if (e.target === sheet) document.getElementById("close").click(); };
+</script>
+<script async defer src="https://js.whop.com/static/checkout/loader.js"></script>
+</body>
+</html>
