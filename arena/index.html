@@ -216,19 +216,19 @@ h1 .shine{background:linear-gradient(100deg,var(--gold2) 20%,var(--gold3) 40%,va
 
 <div class="stats">
  <div class="card"><div class="k">Skuteczność 7 dni</div><div class="ringwrap"><svg class="ring" viewBox="0 0 60 60"><circle class="bgc" cx="30" cy="30" r="24"/><circle class="fg" id="ring7" cx="30" cy="30" r="24" stroke-dasharray="150.8" stroke-dashoffset="150.8"/></svg><div><div class="v gold" id="s7">–</div><div class="s" id="s7n">&nbsp;</div></div></div></div>
- <div class="card"><div class="k">Silne sygnały 7 dni</div><div class="v" id="ss">–</div><div class="s" id="ssn">&nbsp;</div></div>
+ <div class="card"><div class="k">Silne odczyty 7 dni</div><div class="v" id="ss">–</div><div class="s" id="ssn">&nbsp;</div></div>
  <div class="card"><div class="k">Nastrój rynku</div><div class="v" id="mood">–</div><div class="mood"><i id="moodI"></i></div><div class="s" id="moodn" style="margin-top:8px">&nbsp;</div></div>
  <div class="card"><div class="k">Następna aktualizacja</div><div class="v" id="cd">–</div><div class="s" id="cdn">co 4 godziny</div></div>
 </div>
 
-<div class="sec">🔥 Najsilniejsze sygnały <small>przesuń →</small></div>
+<div class="sec">🔥 Najsilniejsze odczyty <small>przesuń →</small></div>
 <div class="top" id="top"></div>
 
 <div class="bar">
  <input id="q" type="search" placeholder="Szukaj: XRP, Solana…" autocomplete="off">
  <select id="sort" aria-label="Sortowanie">
   <option value="rank">Najpopularniejsze (obrót 24h)</option>
-  <option value="conf">Najmocniejszy sygnał</option>
+  <option value="conf">Najmocniejszy odczyt</option>
   <option value="long">Najwyższe % long</option>
   <option value="short">Najwyższe % short</option>
   <option value="price">Najdroższe</option>
@@ -333,7 +333,7 @@ function paint() {
   $("#mood").textContent = m; $("#mood").className = "v " + (m === "Byczy" ? "up" : m === "Niedźwiedzi" ? "dn" : "gold");
   $("#moodn").textContent = L + " long · " + S + " short";
   setTimeout(function () { $("#moodI").style.left = (L / Math.max(1, L + S) * 100) + "%"; }, 200);
-  if (s.backtest != null) $("#bt").textContent = "Test na danych historycznych (poza próbą treningową, " + (s.backtest_n || 0).toLocaleString("pl-PL") + " prognoz): " + String(s.backtest).replace(".", ",") + "% trafień" + (s.backtest_strong ? ", przy silnych sygnałach " + String(s.backtest_strong).replace(".", ",") + "%" : "") + ". Rzut monetą to 50%.";
+  if (s.backtest != null) $("#bt").textContent = "Test na danych historycznych (poza próbą treningową, " + (s.backtest_n || 0).toLocaleString("pl-PL") + " prognoz): " + String(s.backtest).replace(".", ",") + "% trafień" + (s.backtest_strong ? ", przy silnych odczytach " + String(s.backtest_strong).replace(".", ",") + "%" : "") + ". Rzut monetą to 50%.";
   tape(); topCards(); render(true);
   var h = decodeURIComponent(location.hash.slice(1)); if (h) { var c = D.coins.find(function (x) { return x.sym === h.toUpperCase(); }); if (c) openCoin(c); }
 }
@@ -402,7 +402,7 @@ function openCoin(c) {
   var t = '<div class="glow" style="background:' + col + '"></div><div class="grab"></div>';
   t += '<div class="mh">' + icon(c) + '<div><h3>' + esc(c.sym) + '</h3><div class="s" style="margin:0">' + esc(c.name) + " · obrót 24h " + fmtV(c.vol24) + '</div></div><button class="x" aria-label="Zamknij">×</button></div>';
   t += '<div class="hero"><div class="gauge"><svg viewBox="0 0 132 132"><circle class="t" cx="66" cy="66" r="54"/><circle class="p" id="gp" cx="66" cy="66" r="54" stroke="' + col + '" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + C.toFixed(1) + '" style="filter:drop-shadow(0 0 8px ' + col + ')"/></svg><div class="c"><b class="' + (L ? "up" : "dn") + '" id="gv">0%</b><span class="' + (L ? "up" : "dn") + '">' + (L ? "LONG" : "SHORT") + "</span></div></div>";
-  t += '<div class="info"><div class="row2"><span>Cena</span><b id="mp">' + fmtP(cur(c)) + '</b></div><div class="row2"><span>24h</span><b class="' + (c.ch24 >= 0 ? "up" : "dn") + '">' + pct(c.ch24) + '</b></div><div class="row2"><span>Linia</span><b class="gold">' + fmtP(c.level) + '</b></div><div class="row2"><span>Sygnał</span><b>' + c.str + '</b></div><div class="row2"><span>Typowy ruch 24h</span><b>±' + String(c.range).replace(".", ",") + "%</b></div></div></div>";
+  t += '<div class="info"><div class="row2"><span>Cena</span><b id="mp">' + fmtP(cur(c)) + '</b></div><div class="row2"><span>24h</span><b class="' + (c.ch24 >= 0 ? "up" : "dn") + '">' + pct(c.ch24) + '</b></div><div class="row2"><span>Linia</span><b class="gold">' + fmtP(c.level) + '</b></div><div class="row2"><span>Siła odczytu</span><b>' + c.str + '</b></div><div class="row2"><span>Typowy ruch 24h</span><b>±' + String(c.range).replace(".", ",") + "%</b></div></div></div>";
   if (c.lp != null) {
     var m = (c.lp / c.price - 1) * 100, g = L === (m >= 0), br = L ? c.lp < c.level : c.lp > c.level;
     t += '<div class="live">⚡ <b>Na żywo:</b> od prognozy <b class="' + (g ? "up" : "dn") + '">' + pct(m, 2) + "</b> – " + (g ? "na razie zgodnie z prognozą ✅" : "na razie przeciwnie do prognozy ❌") + (br ? ' · <b class="dn">linia przebita</b>' : "") + "</div>";
@@ -412,7 +412,7 @@ function openCoin(c) {
   var hs = c.hist || [], w = c.week || {};
   t += '<div class="h3 accbig">Skuteczność z ostatniego tygodnia: <span class="gold">' + accTxt(w) + "</span>" + (w.n ? ' <span class="s">(' + w.hits + " z " + w.n + ")</span>" : "") + "</div>";
   if (hs.length) {
-    t += '<table class="ht"><tr><th>Prognoza</th><th>Sygnał</th><th>Cena</th><th>Po 24h</th><th></th></tr>';
+    t += '<table class="ht"><tr><th>Prognoza</th><th>Odczyt</th><th>Cena</th><th>Po 24h</th><th></th></tr>';
     hs.forEach(function (e, i) {
       var sig = (e.d === "L" ? '<span class="up">LONG ' + Math.round(e.p * 100) : '<span class="dn">SHORT ' + Math.round(100 - e.p * 100)) + "%</span>";
       var res = e.ok === true ? "✅" : e.ok === false ? "❌" : (e.ok === "na" ? "–" : "⏳");
@@ -477,6 +477,20 @@ load(true);
 setInterval(function () { load(false); }, 5 * 60 * 1000);
 setInterval(live, 15 * 1000);
 setInterval(tick, 1000);
+</script>
+<div id="hsWrap" style="display:none;padding:8px 16px 28px;text-align:center">
+<button id="hsBtn" style="width:100%;max-width:420px;padding:14px;border-radius:14px;border:1px solid rgba(245,197,66,.45);background:rgba(245,197,66,.08);color:#f5c542;font-family:Lato,sans-serif;font-weight:700;font-size:15px;cursor:pointer">📲 Dodaj EarnEd Arena na ekran główny</button>
+<div style="margin-top:6px;font-family:Lato,sans-serif;font-size:12px;color:#8d8d96">Ikona na telefonie – otwierasz Arenę jednym kliknięciem</div>
+</div>
+<script>
+(function(){try{var W=window.Telegram&&Telegram.WebApp;if(!W||!W.isVersionAtLeast||!W.isVersionAtLeast("8.0"))return;
+if(["ios","android","android_x"].indexOf(W.platform)<0)return;
+var w=document.getElementById("hsWrap");
+function show(){w.style.display="block";}
+if(W.checkHomeScreenStatus){W.checkHomeScreenStatus(function(s){if(s!=="added"&&s!=="unsupported")show();});}else show();
+document.getElementById("hsBtn").onclick=function(){W.addToHomeScreen();};
+W.onEvent&&W.onEvent("homeScreenAdded",function(){w.style.display="none";});
+}catch(e){}})();
 </script>
 </body>
 </html>
