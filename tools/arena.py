@@ -71,6 +71,9 @@ NAMES = {"ETH": "Ethereum", "XRP": "XRP", "BNB": "BNB", "SOL": "Solana", "DOGE":
          "W": "Wormhole", "ETHFI": "ether.fi", "AR": "Arweave", "AERO": "Aerodrome", "MORPHO": "Morpho",
          "PUMP": "Pump.fun", "WLFI": "World Liberty Financial", "XPL": "Plasma", "ASTER": "Aster", "LINEA": "Linea"}
 BAD_SUFFIX = ("UP", "DOWN", "BULL", "BEAR")
+STOCKS = {"MSTR", "CRCL", "NVDA", "MU", "QQQ", "GOOGL", "GOOG", "SOXL", "SOXS", "KORU", "EWY", "SKHY", "SNDK", "SNXX",
+          "TSLA", "AAPL", "AMZN", "META", "MSFT", "COIN", "HOOD", "SPY", "PLTR", "AMD", "NFLX", "SPCX", "TQQQ", "SQQQ",
+          "AVGO", "ORCL", "INTC", "TSM", "BABA", "GME", "AMC", "IBIT", "GLD", "SLV", "UVXY", "ARKK", "SMCI", "RDDT"}
 
 
 def top_coins():
@@ -86,6 +89,8 @@ def top_coins():
             continue
         base = sym[:-4]
         if base in STABLE or base in SKIP or base.endswith(BAD_SUFFIX) or "USD" in base or "EUR" in base:
+            continue
+        if base.endswith("B") and (base[:-1] in STOCKS or base in STOCKS):
             continue
         qv = float(r.get("quoteVolume") or 0)
         if qv <= 0:
@@ -307,7 +312,7 @@ def main():
             continue
         wd = ((c[-len(lrr):, 0] // 86400).astype(int) + 3) % 7
         we, wk = np.abs(lrr)[wd >= 5], np.abs(lrr)[wd < 5]
-        if len(we) and wk.mean() > 0 and we.mean() / wk.mean() < 0.35:
+        if len(we) and wk.mean() > 0 and we.mean() / wk.mean() < 0.4:
             log(f"  pomijam {cn['sym']}: wygląda na tokenizowaną akcję")
             continue
         b = np.array([btc_map.get(int(t), np.nan) for t in c[:, 0]])
