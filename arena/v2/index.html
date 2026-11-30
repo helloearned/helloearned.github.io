@@ -608,13 +608,17 @@ function topCards() {
 /* ---------- tablica wyników ---------- */
 function bItem(e, i, good, mx) {
   var w = Math.max(6, Math.min(100, Math.abs(e.gain || 0) / (mx || 1) * 100));
+  var L = e.d === "L", ch = (e.exit && e.px) ? (e.exit / e.px - 1) * 100 : (+e.ret || 0);
+  var dirTxt = L ? "LONG ↑ (wzrost)" : "SHORT ↓ (spadek)";
+  var moveTxt = (ch >= 0 ? "cena wzrosła " : "cena spadła ") + pct(ch, 1);
   return '<div class="bi ' + (good ? "g" : "b") + '" data-bs="' + esc(e.s) + '" style="animation-delay:' + (i * 70) + 'ms">'
     + '<span class="bn">' + (i + 1) + "</span>" + icon({sym: e.s})
-    + '<div class="bm"><b>' + esc(e.s) + (e.strong ? ' <span class="gold" title="silny odczyt">⚡</span>' : "") + "</b><i>" + fmtT(e.t) + " · " + fmtP(e.px) + " → " + fmtP(e.exit) + "</i></div>"
-    + '<div class="br"><b class="' + (good ? "up" : "dn") + '" data-g="' + (+e.gain || 0) + '">' + pct(0, 2) + '</b><span class="tag ' + (e.d === "L" ? "L" : "S") + '">' + (e.d === "L" ? "LONG" : "SHORT") + "</span></div>"
+    + '<div class="bm"><b>' + esc(e.s) + (e.strong ? ' <span class="gold" title="silny odczyt">⚡</span>' : "") + ' <span class="tag ' + (L ? "L" : "S") + '" style="font-size:10px;padding:2px 6px;vertical-align:2px">prognoza ' + dirTxt + '</span></b><i>' + fmtT(e.t) + " · " + moveTxt + " (" + fmtP(e.px) + " → " + fmtP(e.exit) + ")</i></div>"
+    + '<div class="br"><b class="' + (good ? "up" : "dn") + '" data-g="' + (+e.gain || 0) + '">' + pct(0, 2) + '</b><span style="font-size:11px;color:var(--muted)">' + (good ? "✅ wynik" : "❌ wynik") + "</span></div>"
     + '<div class="gb"><i style="width:' + w.toFixed(0) + '%"></i></div></div>';
 }
 function bList(arr, good) {
+  if (arr && arr.length) { var seen = {}; arr = arr.filter(function (e) { if (seen[e.s]) return false; seen[e.s] = 1; return true; }); }
   if (!arr || !arr.length) return '<div class="bempty" style="padding:16px 6px">' + (good ? "Jeszcze brak trafień w tym okresie." : "Brak wtop w tym okresie. 👌") + "</div>";
   var mx = Math.max.apply(null, arr.map(function (e) { return Math.abs(e.gain || 0); })) || 1;
   return arr.map(function (e, i) { return bItem(e, i, good, mx); }).join("");
@@ -630,8 +634,8 @@ function boardFill(k) {
   else { $("#bStr")._k = 0; $("#bStr").textContent = "–"; $("#bStrN").textContent = "brak silnych"; }
   var body = $("#bdBody");
   if (!B.n) { body.innerHTML = '<div class="bempty"><b>⏳</b>W tym okresie nie ma jeszcze rozliczonych prognoz.</div>'; return; }
-  body.innerHTML = '<div class="bcols"><div><div class="bh">🏆<div>Najlepsze trafienia<small>ruch ceny zgodny z prognozą (24h)</small></div></div><div class="bl">' + bList(B.best, true) + '</div></div>'
-    + '<div><div class="bh">💥<div>Największe wtopy<small>ruch ceny przeciw prognozie (24h)</small></div></div><div class="bl">' + bList(B.worst, false) + "</div></div></div>";
+  body.innerHTML = '<div class="bcols"><div><div class="bh">🏆<div>Najlepsze trafienia<small>model dobrze przewidział kierunek – wynik po 24h</small></div></div><div class="bl">' + bList(B.best, true) + '</div></div>'
+    + '<div><div class="bh">💥<div>Największe wtopy<small>cena poszła w przeciwną stronę niż prognoza – wynik po 24h</small></div></div><div class="bl">' + bList(B.worst, false) + "</div></div></div>";
   body.querySelectorAll("[data-g]").forEach(function (el, i) { var v = parseFloat(el.dataset.g) || 0; setTimeout(function () { animNum(el, v, 2, "%", true, 1000); }, 120 + i * 50); });
 }
 function boardPaint() {
