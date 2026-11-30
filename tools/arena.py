@@ -452,6 +452,24 @@ def main():
         days.setdefault(k, []).append(e)
     stats["daily"] = [{"day": k, **acc(v)} for k, v in sorted(days.items())]
 
+    # --- tablica wyników: najlepsze trafienia i największe wtopy (24h / 3 dni / 7 dni)
+    names = {oc["sym"]: oc["name"] for oc in out_coins}
+
+    def board(days):
+        rows = [e for e in resolved if e["ts"] >= now_ts - days * 86400 and e.get("ret") is not None]
+        items = []
+        for e in rows:
+            gain = e["ret"] if e["d"] == "L" else -e["ret"]
+            items.append({"s": e["s"], "name": names.get(e["s"], e["s"]), "t": e["t"], "d": e["d"],
+                          "p": e["p"], "px": e["px"], "exit": e.get("exit"), "ret": e["ret"],
+                          "gain": round(gain, 2), "ok": e["ok"], "strong": abs(e["p"] - 0.5) >= 0.07})
+        best = sorted([i for i in items if i["ok"]], key=lambda i: -i["gain"])[:5]
+        worst = sorted([i for i in items if not i["ok"]], key=lambda i: i["gain"])[:5]
+        return {"best": best, "worst": worst, **acc(rows),
+                "strong": acc([e for e in rows if abs(e["p"] - 0.5) >= 0.07])}
+
+    board_all = {"1": board(1), "3": board(3), "7": board(7)}
+
     for oc in out_coins:
         rows = [e for e in hist if e["s"] == oc["sym"] and e["ts"] >= week and e["t"] != slot_key]
         oc["week"] = acc(rows)
@@ -460,7 +478,7 @@ def main():
 
     nxt_dt = (slot + timedelta(hours=STEP_H)).astimezone(TZ)
     out = {"updated": now.isoformat(), "slot": slot_key, "next": nxt_dt.isoformat(), "step_h": STEP_H,
-           "horizon_h": HORIZON_H, "stats": stats, "coins": out_coins,
+           "horizon_h": HORIZON_H, "stats": stats, "board": board_all, "coins": out_coins,
            "longs": sum(1 for c in out_coins if c["d"] == "L"), "shorts": sum(1 for c in out_coins if c["d"] == "S")}
     data_txt = json.dumps(out, ensure_ascii=False, separators=(",", ":"))
     hist_txt = json.dumps(hist, separators=(",", ":"))
