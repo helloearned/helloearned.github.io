@@ -341,7 +341,7 @@ def main():
 
     # --- trening (walk-forward: ostatnie 15% jako test poza próbą)
     WARM = 60
-    Xtr, ytr, Xte, yte = [], [], [], []
+    Xtr, ytr, Xte, yte, rte = [], [], [], [], []
     for d in data:
         c, F = d["c"], d["F"]
         n = len(c)
@@ -350,12 +350,17 @@ def main():
         for t in range(WARM, last_train):
             y = 1.0 if c[t + H_BARS, 4] > c[t, 4] else 0.0
             (Xtr if t < split else Xte).append(F[t]); (ytr if t < split else yte).append(y)
-    Xtr, ytr, Xte, yte = map(np.array, (Xtr, ytr, Xte, yte))
+            if t >= split:
+                rte.append((c[t + H_BARS, 4] / c[t, 4] - 1) * 100)
+    Xtr, ytr, Xte, yte, rte = map(np.array, (Xtr, ytr, Xte, yte, rte))
     m_bt = fit_logit(Xtr, ytr)
     pte, _ = predict(m_bt, Xte)
     bt_acc = float(np.mean((pte >= 0.5) == (yte == 1)))
     strong = np.abs(pte - 0.5) >= 0.07
     bt_acc_strong = float(np.mean((pte[strong] >= 0.5) == (yte[strong] == 1))) if strong.sum() > 50 else None
+    g_te = np.where(pte >= 0.5, rte, -rte)            # zysk/strata % gdyby iść za kierunkiem modelu (bez opłat)
+    bt_gain = float(np.mean(g_te))
+    bt_gain_strong = float(np.mean(g_te[strong])) if strong.sum() > 50 else None
     model = fit_logit(np.vstack([Xtr, Xte]), np.concatenate([ytr, yte]))
     log(f"  test poza próbą: {bt_acc:.3f} (n={len(yte)}), silne: {bt_acc_strong}")
 
@@ -443,7 +448,9 @@ def main():
              "strong_week": acc([e for e in resolved if e["ts"] >= week and abs(e["p"] - 0.5) >= 0.07]),
              "backtest": round(bt_acc * 100, 1),
              "backtest_strong": round(bt_acc_strong * 100, 1) if bt_acc_strong else None,
-             "backtest_n": int(len(yte)), "train_n": int(len(ytr) + len(yte))}
+             "backtest_n": int(len(yte)), "train_n": int(len(ytr) + len(yte)),
+             "backtest_avg_gain": round(bt_gain, 3),
+             "backtest_avg_gain_strong": round(bt_gain_strong, 3) if bt_gain_strong is not None else None}
     days = {}
     for e in resolved:
         if e["ts"] < month:
@@ -465,8 +472,32 @@ def main():
                           "gain": round(gain, 2), "ok": e["ok"], "strong": abs(e["p"] - 0.5) >= 0.07})
         best = sorted([i for i in items if i["ok"]], key=lambda i: -i["gain"])[:5]
         worst = sorted([i for i in items if not i["ok"]], key=lambda i: i["gain"])[:5]
+
+        def pnl(its):
+            if not its:
+                return {"n": 0, "avg": None, "sum": None, "avg_win": None, "avg_loss": None, "pf": None}
+            g = [i["gain"] for i in its]
+            wins = [x for x in g if x > 0]; losses = [x for x in g if x <= 0]
+            return {"n": len(g), "avg": round(sum(g) / len(g), 3), "sum": round(sum(g), 2),
+                    "avg_win": round(sum(wins) / len(wins), 2) if wins else None,
+                    "avg_loss": round(sum(losses) / len(losses), 2) if losses else None,
+                    "pf": round(sum(wins) / abs(sum(losses)), 2) if losses and sum(losses) != 0 else None}
+
+        # krzywa wyniku: średni zysk/strata na odczyt w każdej aktualizacji, narastająco
+        slots = {}
+        for i in items:
+            slots.setdefault(i["t"], []).append(i)
+        curve, acc_sum, curve_s, acc_s = [], 0.0, [], 0.0
+        for t in sorted(slots):
+            g = [i["gain"] for i in slots[t]]
+            acc_sum += sum(g) / len(g)
+            gs = [i["gain"] for i in slots[t] if i["strong"]]
+            if gs:
+                acc_s += sum(gs) / len(gs)
+            curve.append({"t": t, "v": round(acc_sum, 2), "vs": round(acc_s, 2)})
         return {"best": best, "worst": worst, **acc(rows),
-                "strong": acc([e for e in rows if abs(e["p"] - 0.5) >= 0.07])}
+                "strong": acc([e for e in rows if abs(e["p"] - 0.5) >= 0.07]),
+                "pnl": pnl(items), "pnl_strong": pnl([i for i in items if i["strong"]]), "curve": curve}
 
     board_all = {"1": board(1), "3": board(3), "7": board(7)}
 
