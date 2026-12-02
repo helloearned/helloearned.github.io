@@ -284,9 +284,7 @@ def worker_call(tok, path, body=None):
 def main():
     now = datetime.now(timezone.utc)
     force = os.environ.get("FORCE") == "1"
-    if now.hour % STEP_H > 1 and not force:
-        log(f"Pomijam: {now:%H:%M} UTC to nie jest godzina aktualizacji")
-        return
+    # bez sztywnej godziny: GitHub potrafi opóźnić start o 1-2h, więc nadrabiamy każdy niezrobiony slot
     os.makedirs(OUT_DIR, exist_ok=True)
     tok = oidc_token()
     if tok:
@@ -446,6 +444,7 @@ def main():
              "month": acc([e for e in resolved if e["ts"] >= month]),
              "all": acc(resolved),
              "strong_week": acc([e for e in resolved if e["ts"] >= week and abs(e["p"] - 0.5) >= 0.07]),
+             "strong_month": acc([e for e in resolved if e["ts"] >= month and abs(e["p"] - 0.5) >= 0.07]),
              "backtest": round(bt_acc * 100, 1),
              "backtest_strong": round(bt_acc_strong * 100, 1) if bt_acc_strong else None,
              "backtest_n": int(len(yte)), "train_n": int(len(ytr) + len(yte)),
