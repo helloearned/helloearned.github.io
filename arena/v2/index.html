@@ -130,6 +130,19 @@ button{cursor:pointer;background:none;border:0}
 .card{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.018));border:1px solid var(--line);border-radius:var(--r3);padding:var(--s4)}
 .card.hi{border-color:var(--gold-l);background:radial-gradient(120% 80% at 100% 0,rgba(245,197,66,.1),transparent 60%),linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.018))}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s3)}
+.dly{margin-top:var(--s3)}
+.dlh{display:flex;justify-content:space-between;align-items:baseline;gap:var(--s3)}
+.dlb{position:relative;display:flex;align-items:flex-end;gap:4px;height:96px;margin-top:var(--s4);padding-top:4px}
+.dlb:before{content:"50%";position:absolute;left:0;right:0;bottom:48px;border-top:1px dashed rgba(255,255,255,.16);font-size:9px;color:var(--tx3);line-height:0;padding-left:2px;text-align:right}
+.dlb>div{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
+.dlb i{display:block;width:100%;max-width:22px;border-radius:5px 5px 2px 2px;transform-origin:bottom;animation:growy .8s var(--ease) both}
+.dlb i.g{background:linear-gradient(180deg,#2fe39a,rgba(47,227,154,.35))}
+.dlb i.r{background:linear-gradient(180deg,#ff5f6d,rgba(255,95,109,.35))}
+.dlb span{font-size:9px;color:var(--tx3);white-space:nowrap}
+.dln{font-size:var(--t1);color:var(--tx3);line-height:1.55;margin-top:var(--s3)}
+.mwarn{display:flex;gap:10px;align-items:flex-start;margin-top:var(--s3);padding:12px 14px;border-radius:var(--r2);border:1px solid rgba(245,197,66,.35);background:rgba(245,197,66,.07);font-size:var(--t2);color:var(--tx2);line-height:1.5}
+.mwarn .i{color:var(--gold);font-size:18px;margin-top:1px}
+.mwarn b{color:var(--tx)}
 .kp{display:flex;flex-direction:column;min-height:128px}
 .kp .v{margin-top:auto;padding-top:var(--s3)}
 .ringwrap{display:flex;align-items:center;gap:var(--s3);margin-top:auto;padding-top:var(--s3)}
@@ -505,11 +518,13 @@ button{cursor:pointer;background:none;border:0}
 <section class="anc" id="secOver">
 <div class="sh first rv" style="animation-delay:.16s"><div><p class="eb">Przegląd</p><h2>Skuteczność i nastroje</h2></div></div>
 <div class="stats">
- <div class="card kp rv" style="animation-delay:.18s"><span class="k">Skuteczność 7 dni</span><div class="ringwrap"><svg class="ring" viewBox="0 0 60 60"><circle class="bgc" cx="30" cy="30" r="24"/><circle class="fg" id="ring7" cx="30" cy="30" r="24" stroke-dasharray="150.8" stroke-dashoffset="150.8"/></svg><div><div class="v" id="s7">–</div></div></div><div class="s" id="s7n">&nbsp;</div></div>
- <div class="card kp rv" style="animation-delay:.22s"><span class="k">Silne odczyty 7 dni</span><div class="v gold" id="ss">–</div><div class="s" id="ssn">&nbsp;</div></div>
+ <div class="card kp rv" style="animation-delay:.18s"><span class="k">Skuteczność 30 dni</span><div class="ringwrap"><svg class="ring" viewBox="0 0 60 60"><circle class="bgc" cx="30" cy="30" r="24"/><circle class="fg" id="ring7" cx="30" cy="30" r="24" stroke-dasharray="150.8" stroke-dashoffset="150.8"/></svg><div><div class="v" id="s7">–</div></div></div><div class="s" id="s7n">&nbsp;</div></div>
+ <div class="card kp rv" style="animation-delay:.22s"><span class="k">Silne odczyty 30 dni</span><div class="v gold" id="ss">–</div><div class="s" id="ssn">&nbsp;</div></div>
  <div class="card kp rv" style="animation-delay:.26s"><span class="k">Nastrój rynku</span><div class="v" id="mood">–</div><div class="mood"><span class="mk" id="moodI"><i></i></span></div><div class="s" id="moodn" style="margin-top:10px">&nbsp;</div></div>
  <div class="card kp rv" style="animation-delay:.30s"><span class="k">Następna aktualizacja</span><div class="v" id="cd">–</div><div class="s" id="cdn">co 4 godziny</div></div>
 </div>
+<div class="mwarn" id="mwarn" style="display:none"></div>
+<div class="card dly rv" id="dly" style="animation-delay:.32s;display:none"><div class="dlh"><span class="k">Skuteczność dzień po dniu</span><span class="s" id="dlyN"></span></div><div class="dlb" id="dlyB"></div><p class="dln">Alty poruszają się razem – gdy cały rynek nagle zawraca, większość prognoz z danego dnia trafia albo myli się jednocześnie. Dlatego wynik chodzi falami, a liczy się średnia z dłuższego okresu.</p></div>
 
 <div class="sh rv" style="animation-delay:.34s"><div><p class="eb">Teraz</p><h2>Najsilniejsze odczyty</h2></div><small>przesuń w bok</small></div>
 <div class="hs rv" id="top" style="animation-delay:.38s"></div>
@@ -746,13 +761,33 @@ function refreshNow() {
   });
 }
 
+function dailyPaint() {
+  var dd = (D.stats && D.stats.daily || []).filter(function (x) { return x.n > 0; }).slice(-14), box = $("#dly");
+  if (dd.length < 2) { box.style.display = "none"; return; }
+  box.style.display = "";
+  $("#dlyN").textContent = "ostatnie " + dd.length + " dni";
+  $("#dlyB").innerHTML = dd.map(function (x, i) {
+    var a = x.acc || 0, d = x.day.slice(8, 10) + "." + x.day.slice(5, 7);
+    return '<div title="' + d + ": " + String(a).replace(".", ",") + "% (" + x.hits + "/" + x.n + ')"><i class="' + (a >= 50 ? "g" : "r") + '" style="height:' + Math.max(4, a * 0.82) + "px;animation-delay:" + i * 50 + 'ms"></i><span>' + (+x.day.slice(8, 10)) + "</span></div>";
+  }).join("");
+}
+function warnPaint() {
+  var cs = D.coins || [], el = $("#mwarn"), n = cs.length;
+  if (n < 20) { el.style.display = "none"; return; }
+  var up = cs.filter(function (c) { return (+c.ch24 || 0) > 0; }).length, sh = Math.max(up, n - up) / n;
+  var ab = cs.map(function (c) { return Math.abs(+c.ch24 || 0); }).sort(function (a, b) { return a - b; })[n >> 1];
+  if (sh >= 0.8 && ab >= 3) {
+    el.innerHTML = I("alert") + "<span><b>Cały rynek mocno ruszył " + (up > n / 2 ? "w górę" : "w dół") + "</b> – " + Math.round(sh * 100) + "% coinów w tę samą stronę w 24h. W takich momentach alty poruszają się razem, a odczyty bywają mniej trafne niż zwykle.</span>";
+    el.style.display = "";
+  } else el.style.display = "none";
+}
 function paint() {
   var s = D.stats || {};
   fresh();
-  var w = s.week || {};
-  if (w.acc != null) { countUp($("#s7"), w.acc, "%", 1); $("#ring7").style.strokeDashoffset = String(150.8 * (1 - w.acc / 100)); $("#s7n").textContent = w.hits + " z " + w.n + " trafionych"; }
+  var w = (s.month && s.month.n) ? s.month : (s.week || {}), wk = s.week || {};
+  if (w.acc != null) { countUp($("#s7"), w.acc, "%", 1); $("#ring7").style.strokeDashoffset = String(150.8 * (1 - w.acc / 100)); $("#s7n").textContent = w.hits + " z " + w.n + " trafionych" + (wk.acc != null && wk.n !== w.n ? " · 7 dni: " + String(wk.acc).replace(".", ",") + "%" : ""); }
   else { $("#s7").textContent = "–"; $("#s7n").textContent = "pierwsze wyniki po 24h"; }
-  var sw = s.strong_week || {};
+  var sw = (s.strong_month && s.strong_month.n) ? s.strong_month : (s.strong_week || {});
   if (sw.acc != null) { countUp($("#ss"), sw.acc, "%", 1); $("#ssn").textContent = sw.hits + " z " + sw.n + " trafionych"; }
   else { $("#ss").textContent = s.backtest_strong ? String(s.backtest_strong).replace(".", ",") + "%" : "–"; $("#ssn").textContent = "test historyczny"; }
   var L = D.longs || 0, S = D.shorts || 0, m = L > S * 1.5 ? "Byczy" : S > L * 1.5 ? "Niedźwiedzi" : "Neutralny";
@@ -760,6 +795,7 @@ function paint() {
   $("#moodn").textContent = L + " long · " + S + " short";
   setTimeout(function () { $("#moodI").style.transform = "translateX(" + (L / Math.max(1, L + S) * 100) + "%)"; }, 200);
   if (s.backtest != null) $("#bt").textContent = "Test na danych historycznych (poza próbą treningową, " + (s.backtest_n || 0).toLocaleString("pl-PL") + " prognoz): " + String(s.backtest).replace(".", ",") + "% trafień" + (s.backtest_strong ? ", przy silnych odczytach " + String(s.backtest_strong).replace(".", ",") + "%" : "") + ". Rzut monetą to 50%." + (s.backtest_avg_gain != null ? " Średni hipotetyczny wynik na odczyt w teście: " + pct(s.backtest_avg_gain, 2) + (s.backtest_avg_gain_strong != null ? " (silne: " + pct(s.backtest_avg_gain_strong, 2) + ")" : "") + " – bez opłat i dźwigni." : "");
+  dailyPaint(); warnPaint();
   tape(); topCards(); heatmap(); marketPaint(true); accPaint(); boardPaint(); render(true);
   var h = ""; try { h = decodeURIComponent(location.hash.slice(1)); } catch (e) {}
   if (h) { var c = coinBy(h.toUpperCase()); if (c) openCoin(c); }
@@ -1258,6 +1294,7 @@ function openHelp() {
     ["level", "Linia modelu", "Dla LONG najniższy poziom z ostatnich 3 dni, dla SHORT najwyższy. Gdy cena ją przebije, scenariusz modelu słabnie."],
     ["pulse", "Na żywo", "Zmiana ceny od chwili prognozy – ptaszek, gdy na razie zgadza się z kierunkiem modelu, krzyżyk, gdy nie. Ceny odświeżają się co 15 sekund."],
     ["grid", "Mapa rynku", "Kafelek to coin, wielkość zależy od obrotu 24h. Kolor pokazuje zmianę ceny 24h albo odczyt modelu – im mocniejszy kolor, tym większy ruch lub pewność."],
+    ["alert", "Dlaczego wynik chodzi falami?", "Alty poruszają się razem z rynkiem. Gdy rynek nagle zawraca, większość prognoz z tego dnia myli się naraz – i odwrotnie. Dlatego główny wynik liczymy z 30 dni, a dzień po dniu widać na wykresie."],
     ["trophy", "Tablica wyników", "Każda prognoza jest rozliczana po 24h. Zobacz najlepsze trafienia i największe wtopy z 24h, 3 i 7 dni – pokazujemy też pomyłki."],
     ["wallet", "Wynik modelu", "Średni hipotetyczny wynik na odczyt: gdyby iść za kierunkiem modelu przez 24h, bez opłat i dźwigni. Profit factor = suma zysków / suma strat – powyżej 1 zyski przeważały."],
     ["calc", "Kalkulator pozycji", "W karcie coina: podaj kapitał i ryzyko, a policzysz wielkość pozycji przy stopie na linii modelu oraz cele 1R i 2R. Narzędzie edukacyjne."],
